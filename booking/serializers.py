@@ -1,12 +1,17 @@
 from rest_framework import serializers
+from django.contrib.auth import password_validation   # Django's built-in password checker
 from .models import User, Doctor, Slot, Appointment
 
 class SignupSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, validators=[password_validation.validate_password])
+
     class Meta:
         model = User
         fields = ['username', 'email', 'password', 'phone']
         extra_kwargs = {'password': {'write_only': True}}
-
+    def validate_password(self, value):                  # runs automatically when a password is sent
+        password_validation.validate_password(value)     # rejects very short or very common passwords
+        return value
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
 
