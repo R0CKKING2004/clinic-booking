@@ -156,7 +156,11 @@ MAILERS = {
 STATIC_ROOT = BASE_DIR / 'staticfiles'                                 # where collectstatic gathers the admin's CSS files
 
 if os.environ.get('DATABASE_URL'):                                     # only on the server, where we set this
-    DATABASES = {'default': dj_database_url.config(conn_max_age=600)}  # use the online PostgreSQL database
+    db = dj_database_url.parse(
+        os.environ['DATABASE_URL'].split('?')[0],                      # use only the part before the "?", dropping the extra options
+        conn_max_age=600)                                              # keep connections open for 10 minutes
+    db['OPTIONS'] = {'sslmode': 'require'}                             # Neon needs a secure connection
+    DATABASES = {'default': db}                                        # use this online database # use the online PostgreSQL database
 
 CORS_ALLOWED_ORIGINS = os.environ.get(
     'CORS_ORIGINS', 'http://localhost:5173').split(',')                # React addresses allowed to call the API
