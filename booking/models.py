@@ -1,0 +1,48 @@
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+
+
+class User(AbstractUser):
+    ROLE_CHOICES = [
+        ('patient', 'Patient'),
+        ('doctor', 'Doctor'),
+        ('admin', 'Admin'),
+    ]
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='patient')
+    phone = models.CharField(max_length=15, blank=True)
+
+
+class Doctor(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    specialization = models.CharField(max_length=100)
+
+    def __str__(self):
+        return f"Dr. {self.user.username} ({self.specialization})"
+
+
+class Slot(models.Model):
+    doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, related_name='slots')
+    start_time = models.DateTimeField()
+    is_booked = models.BooleanField(default=False)
+
+    class Meta:
+        unique_together = ('doctor', 'start_time')
+
+    def __str__(self):
+        return f"{self.doctor} at {self.start_time}"
+
+
+class Appointment(models.Model):
+    STATUS_CHOICES = [
+        ('booked', 'Booked'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled'),
+    ]
+    patient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='appointments')
+    slot = models.OneToOneField(Slot, on_delete=models.CASCADE)
+    reason = models.TextField(blank=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='booked')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.patient.username} - {self.slot}"
