@@ -4,7 +4,7 @@ from rest_framework.exceptions import PermissionDenied          # lets us reply 
 from .serializers import (SignupSerializer, DoctorSerializer, SlotSerializer,
 
                           AppointmentSerializer, SlotCreateSerializer)
-from .notify import send_booking_email
+from .notify import notify_booked, notify_cancelled, notify_completed
 # Create your views here.
 from django.utils import timezone                        # gives the current date and time
 from rest_framework import generics                      # ready-made view classes
@@ -64,7 +64,7 @@ class BookAppointmentView(APIView):
                 reason=request.data.get('reason', ''))   # the visit reason; empty if not sent
             slot.is_booked = True                        # mark the slot as taken
             slot.save()                                  # save that change
-        send_booking_email(appointment)               # send the confirmation after the booking is saved
+            notify_booked(appointment)             # send the confirmation after the booking is saved
         return Response(AppointmentSerializer(appointment).data, status=status.HTTP_201_CREATED)
 
 
@@ -94,6 +94,7 @@ class CancelAppointmentView(APIView):
         appointment.save()
         appointment.slot.is_booked = False               # the slot becomes free again
         appointment.slot.save()
+        notify_cancelled(appointment, request.user)
         return Response({'status': 'cancelled'})
 
 
@@ -104,6 +105,7 @@ class CompleteAppointmentView(APIView):
             return Response({'error': 'Cannot complete'}, status=status.HTTP_400_BAD_REQUEST)
         appointment.status = 'completed'
         appointment.save()
+        notify_completed(appointment)
         return Response({'status': 'completed'})
 class MeView(APIView):
     def get(self, request):                                      # React calls this to learn who is logged in
