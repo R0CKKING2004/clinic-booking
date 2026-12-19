@@ -27,7 +27,7 @@ DEBUG = os.environ.get('DEBUG', 'True') == 'True'                      # True lo
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')   # the website addresses allowed to use this app
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True') == 'True' and 'RENDER' not in os.environ   # always False when running on Render
 
 ALLOWED_HOSTS = []
 
@@ -166,3 +166,7 @@ CORS_ALLOWED_ORIGINS = os.environ.get(
     'CORS_ORIGINS', 'http://localhost:5173').split(',')                # React addresses allowed to call the API
 
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('CSRF_ORIGINS', '').split(',') if o]   # lets the admin login work online
+RENDER_HOST = os.environ.get('RENDER_EXTERNAL_HOSTNAME')              # Render sets this to your site's address automatically
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)                                  # allow your own Render address
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_HOST}')              # lets the admin login work on that address
