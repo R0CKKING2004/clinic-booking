@@ -15,4 +15,5 @@ urlpatterns = [
     path('appointments/<int:pk>/complete/', views.CompleteAppointmentView.as_view()),
           path('me/', views.MeView.as_view()),                         # /api/me/
     path('slots/create/', views.CreateSlotView.as_view()),       # /api/slots/create/
+        path('doctors/create/', views.CreateDoctorView.as_view()),   # /api/doctors/create/
 ]

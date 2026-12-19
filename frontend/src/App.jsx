@@ -5,6 +5,7 @@ import Register from "./Register";
 import Slots from "./Slots";
 import AddSlot from "./AddSlot";
 import MyAppointments from "./MyAppointments";
+import AddDoctor from "./AddDoctor";
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem("access"));
@@ -51,6 +52,7 @@ export default function App() {
         </div>
         {me.role === "patient" && <div className="card"><Slots refresh={refresh} onChange={reload} /></div>}
         {me.role === "doctor" && <div className="card"><AddSlot onChange={reload} /></div>}
+        {me.role === "admin" && <div className="card"><AddDoctor onChange={reload} /></div>}
         <div className="card"><MyAppointments refresh={refresh} onChange={reload} role={me.role} /></div>
       </div>
     </div>

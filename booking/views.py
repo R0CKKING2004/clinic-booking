@@ -20,8 +20,10 @@ from rest_framework.response import Response             # builds the reply we s
 from rest_framework.views import APIView                 # a basic view where we write the logic ourselves
 from .models import User, Doctor, Slot, Appointment
 from .serializers import (SignupSerializer, DoctorSerializer,
-                          SlotSerializer, AppointmentSerializer)
-
+                          SlotSerializer,
+                            AppointmentSerializer)
+from .serializers import (SignupSerializer, DoctorSerializer, SlotSerializer,
+                          AppointmentSerializer, SlotCreateSerializer, DoctorCreateSerializer)
 class SignupView(generics.CreateAPIView):                # a view that only creates things
     queryset = User.objects.all()                        # the table it works with
     serializer_class = SignupSerializer                  # the serializer it uses
@@ -122,4 +124,13 @@ class CreateSlotView(generics.CreateAPIView):
             raise serializers.ValidationError('Choose a future time')
         if Slot.objects.filter(doctor=doctor, start_time=start).exists():    # no duplicate times
             raise serializers.ValidationError('You already have a slot at this time')
-        serializer.save(doctor=doctor)                           # save the slot for this doctor
+        serializer.save(doctor=doctor)  
+                                 # save the slot for this doctor
+class CreateDoctorView(APIView):
+    def post(self, request):
+        if request.user.role != 'admin':                       # only the management (admin) can add doctors
+            return Response({'error': 'Only admin can add doctors'}, status=status.HTTP_403_FORBIDDEN)
+        serializer = DoctorCreateSerializer(data=request.data)  # read the form data
+        serializer.is_valid(raise_exception=True)              # if something is wrong, reply 400 with the messages
+        doctor = serializer.save()                             # create the user and the doctor
+        return Response(DoctorSerializer(doctor).data, status=status.HTTP_201_CREATED)

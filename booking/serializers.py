@@ -41,4 +41,25 @@ class AppointmentSerializer(serializers.ModelSerializer):
 class SlotCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Slot
-        fields = ['id', 'start_time']     # a doctor only sends the time; we fill in the doctor ourselves
+        fields = ['id', 'start_time'] 
+    # a doctor only sends the time; we fill in the doctor ourselves
+class DoctorCreateSerializer(serializers.Serializer):          # a plain serializer: we choose the fields ourselves
+    username = serializers.CharField()                         # the doctor's login name
+    email = serializers.EmailField()
+    phone = serializers.CharField(required=False, allow_blank=True)   # optional
+    password = serializers.CharField(write_only=True)          # accepted, but never sent back
+    specialization = serializers.CharField()                   # e.g. Dentist
+
+    def validate_username(self, value):                        # runs automatically for the username field
+        if User.objects.filter(username=value).exists():       # is the name already used?
+            raise serializers.ValidationError('Username already taken')
+        return value
+
+    def validate_password(self, value):
+        password_validation.validate_password(value)          # rejects short or very common passwords
+        return value
+
+    def create(self, data):                                    # runs when serializer.save() is called
+        specialization = data.pop('specialization')            # take specialization out, because User has no such field
+        user = User.objects.create_user(role='doctor', **data) # make the login, with the role set to doctor
+        return Doctor.objects.create(user=user, specialization=specialization)   # make the doctor profile
