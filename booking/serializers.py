@@ -2,6 +2,13 @@ from rest_framework import serializers
 from django.contrib.auth import password_validation   # Django's built-in password checker
 from .models import User, Doctor, Slot, Appointment
 
+from .serializers import (SignupSerializer, DoctorSerializer, SlotSerializer,
+                          AppointmentSerializer, SlotCreateSerializer,
+                          DoctorCreateSerializer, ProfileSerializer)
+
+
+
+
 class SignupSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, validators=[password_validation.validate_password])
 
@@ -63,3 +70,7 @@ class DoctorCreateSerializer(serializers.Serializer):          # a plain seriali
         specialization = data.pop('specialization')            # take specialization out, because User has no such field
         user = User.objects.create_user(role='doctor', **data) # make the login, with the role set to doctor
         return Doctor.objects.create(user=user, specialization=specialization)   # make the doctor profile
+class ProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name', 'email', 'phone']   # only these can be changed; username and role are not in the list, so nobody can edit them

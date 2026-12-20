@@ -24,6 +24,9 @@ from .serializers import (SignupSerializer, DoctorSerializer,
                             AppointmentSerializer)
 from .serializers import (SignupSerializer, DoctorSerializer, SlotSerializer,
                           AppointmentSerializer, SlotCreateSerializer, DoctorCreateSerializer)
+from django.contrib.auth import password_validation                    # Django's password checker
+from django.core.exceptions import ValidationError as DjangoValidationError   # the error that checker raises
+
 class SignupView(generics.CreateAPIView):                # a view that only creates things
     queryset = User.objects.all()                        # the table it works with
     serializer_class = SignupSerializer                  # the serializer it uses
