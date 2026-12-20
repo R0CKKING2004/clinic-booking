@@ -1,24 +1,19 @@
+from django.contrib.auth import password_validation
+from django.db import transaction
 from rest_framework import serializers
-from django.contrib.auth import password_validation   # Django's built-in password checker
-from .models import User, Doctor, Slot, Appointment
-
-from .serializers import (SignupSerializer, DoctorSerializer, SlotSerializer,
-                          AppointmentSerializer, SlotCreateSerializer,
-                          DoctorCreateSerializer, ProfileSerializer)
-
-
+from .models import User, Doctor, Slot, Appointment, StaffID
 
 
 class SignupSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, validators=[password_validation.validate_password])
-
     class Meta:
         model = User
         fields = ['username', 'email', 'password', 'phone']
         extra_kwargs = {'password': {'write_only': True}}
-    def validate_password(self, value):                  # runs automatically when a password is sent
-        password_validation.validate_password(value)     # rejects very short or very common passwords
+
+    def validate_password(self, value):
+        password_validation.validate_password(value)
         return value
+
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
 
@@ -37,40 +32,85 @@ class SlotSerializer(serializers.ModelSerializer):
     class Meta:
         model = Slot
         fields = ['id', 'doctor', 'doctor_name', 'start_time']
+
+
 class AppointmentSerializer(serializers.ModelSerializer):
-    doctor_name = serializers.CharField(source='slot.doctor.user.username', read_only=True)  # the doctor's name, taken from the slot
-    start_time = serializers.DateTimeField(source='slot.start_time', read_only=True)         # the appointment time, taken from the slot
-    patient_name = serializers.CharField(source='patient.username', read_only=True)          # who booked it
+    doctor_name = serializers.CharField(source='slot.doctor.user.username', read_only=True)
+    start_time = serializers.DateTimeField(source='slot.start_time', read_only=True)
+    patient_name = serializers.CharField(source='patient.username', read_only=True)
 
     class Meta:
         model = Appointment
         fields = ['id', 'doctor_name', 'patient_name', 'start_time', 'reason', 'status']
+
+
 class SlotCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Slot
-        fields = ['id', 'start_time'] 
-    # a doctor only sends the time; we fill in the doctor ourselves
-class DoctorCreateSerializer(serializers.Serializer):          # a plain serializer: we choose the fields ourselves
-    username = serializers.CharField()                         # the doctor's login name
-    email = serializers.EmailField()
-    phone = serializers.CharField(required=False, allow_blank=True)   # optional
-    password = serializers.CharField(write_only=True)          # accepted, but never sent back
-    specialization = serializers.CharField()                   # e.g. Dentist
+        fields = ['id', 'start_time']
 
-    def validate_username(self, value):                        # runs automatically for the username field
-        if User.objects.filter(username=value).exists():       # is the name already used?
+
+class DoctorCreateSerializer(serializers.Serializer):
+    username = serializers.CharField()
+    email = serializers.EmailField()
+    phone = serializers.CharField(required=False, allow_blank=True)
+    password = serializers.CharField(write_only=True)
+    specialization = serializers.CharField()
+
+    def validate_username(self, value):
+        if User.objects.filter(username=value).exists():
             raise serializers.ValidationError('Username already taken')
         return value
 
     def validate_password(self, value):
-        password_validation.validate_password(value)          # rejects short or very common passwords
+        password_validation.validate_password(value)
         return value
 
-    def create(self, data):                                    # runs when serializer.save() is called
-        specialization = data.pop('specialization')            # take specialization out, because User has no such field
-        user = User.objects.create_user(role='doctor', **data) # make the login, with the role set to doctor
-        return Doctor.objects.create(user=user, specialization=specialization)   # make the doctor profile
+    def create(self, data):
+        specialization = data.pop('specialization')
+        user = User.objects.create_user(role='doctor', **data)
+        return Doctor.objects.create(user=user, specialization=specialization)
+
+
 class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['first_name', 'last_name', 'email', 'phone']   # only these can be changed; username and role are not in the list, so nobody can edit them
+        fields = ['first_name', 'last_name', 'email', 'phone']
+
+
+class DoctorRegisterSerializer(serializers.Serializer):
+    staff_id = serializers.CharField()
+    username = serializers.CharField()
+    email = serializers.EmailField()
+    phone = serializers.CharField(required=False, allow_blank=True)
+    password = serializers.CharField(write_only=True)
+    specialization = serializers.CharField()
+
+    def validate_staff_id(self, value):
+        value = value.strip()
+        if not StaffID.objects.filter(staff_id__iexact=value, is_used=False).exists():
+            raise serializers.ValidationError('Invalid or already used staff ID')
+        return value
+
+    def validate_username(self, value):
+        if User.objects.filter(username=value).exists():
+            raise serializers.ValidationError('Username already taken')
+        return value
+
+    def validate_password(self, value):
+        password_validation.validate_password(value)
+        return value
+
+    def create(self, data):
+        with transaction.atomic():
+            record = StaffID.objects.select_for_update().filter(
+                staff_id__iexact=data.pop('staff_id').strip(), is_used=False).first()
+            if record is None:
+                raise serializers.ValidationError({'staff_id': 'Invalid or already used staff ID'})
+            specialization = data.pop('specialization')
+            user = User.objects.create_user(role='doctor', **data)
+            doctor = Doctor.objects.create(user=user, specialization=specialization)
+            record.is_used = True
+            record.used_by = user
+            record.save()
+        return doctor

@@ -46,3 +46,14 @@ class Appointment(models.Model):
 
     def __str__(self):
         return f"{self.patient.username} - {self.slot}"
+
+
+class StaffID(models.Model):
+    staff_id = models.CharField(max_length=30, unique=True)
+    name = models.CharField(max_length=100, blank=True)
+    is_used = models.BooleanField(default=False)
+    used_by = models.OneToOneField(User, null=True, blank=True,
+                                   on_delete=models.SET_NULL, related_name='staff_record')
+
+    def __str__(self):
+        return f"{self.staff_id} ({'used' if self.is_used else 'available'})"
