@@ -8,10 +8,15 @@ export default function Login({ portal, onLogin, onRegister }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [forgot, setForgot] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    setBusy(true);
+    setSlow(false);
+    const timer = setTimeout(() => setSlow(true), 4000);
     localStorage.removeItem("access");
     localStorage.removeItem("refresh");
     try {
@@ -32,6 +37,10 @@ export default function Login({ portal, onLogin, onRegister }) {
     } catch (err) {
       if (err.response?.status === 401) setError("Wrong username or password");
       else setError("Cannot reach the server. Wait a minute and try again.");
+    } finally {
+      clearTimeout(timer);
+      setBusy(false);
+      setSlow(false);
     }
   }
 
@@ -45,7 +54,8 @@ export default function Login({ portal, onLogin, onRegister }) {
       <form onSubmit={handleSubmit}>
         <input placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
         <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit">Login</button>
+        <button type="submit" disabled={busy}>{busy ? "Logging in..." : "Login"}</button>
+        {slow && <p className="note">The server is waking up. The first login after a quiet period can take up to a minute. Please wait.</p>}
         {error && <p className="error">{error}</p>}
       </form>
       <p><button className="link-btn" onClick={() => setForgot(true)}>Forgot password?</button></p>

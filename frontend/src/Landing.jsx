@@ -1,4 +1,11 @@
+import { useEffect } from "react";
+
 export default function Landing({ onChoose }) {
+  useEffect(() => {
+    const base = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/";
+    fetch(base.replace(/api\/?$/, "")).catch(() => {});
+  }, []);
+
   return (
     <div>
       <div className="hero">
