@@ -37,4 +37,4 @@ class BookingTests(APITestCase):
 
     def test_logged_out_user_refused(self):
         res = self.client.get('/api/appointments/')   # no login at all
-        self.assertIn(res.status_code, [401, 403])    # either "not logged in" code is fine
+        self.assertIn(res.status_code, [401, 403])    # either "not logged in" code is finepython manage.py test

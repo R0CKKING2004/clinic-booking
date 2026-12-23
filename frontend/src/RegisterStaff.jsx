@@ -1,8 +1,8 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import api from "./api";
 
 export default function RegisterStaff({ onSwitch }) {
-  const [form, setForm] = useState({ staff_id: "", username: "", email: "", phone: "", specialization: "", password: "" });
+  const [form, setForm] = useState({ staff_id: "VH-DOC-", username: "", email: "", phone: "", specialization: "", password: "" });
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
@@ -50,3 +50,4 @@ export default function RegisterStaff({ onSwitch }) {
     </div>
   );
 }
+

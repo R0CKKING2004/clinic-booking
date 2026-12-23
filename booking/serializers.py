@@ -2,6 +2,7 @@ from django.contrib.auth import password_validation
 from django.db import transaction
 from rest_framework import serializers
 from .models import User, Doctor, Slot, Appointment, StaffID
+from .tokens import token_info
 
 
 class SignupSerializer(serializers.ModelSerializer):
@@ -38,10 +39,21 @@ class AppointmentSerializer(serializers.ModelSerializer):
     doctor_name = serializers.CharField(source='slot.doctor.user.username', read_only=True)
     start_time = serializers.DateTimeField(source='slot.start_time', read_only=True)
     patient_name = serializers.CharField(source='patient.username', read_only=True)
+    patient_email = serializers.CharField(source='patient.email', read_only=True)
+    patient_phone = serializers.CharField(source='patient.phone', read_only=True)
+    token = serializers.SerializerMethodField()
+    ahead = serializers.SerializerMethodField()
 
     class Meta:
         model = Appointment
-        fields = ['id', 'doctor_name', 'patient_name', 'start_time', 'reason', 'status']
+        fields = ['id', 'doctor_name', 'patient_name', 'patient_email', 'patient_phone',
+                  'start_time', 'reason', 'status', 'amount', 'payment_status', 'token', 'ahead']
+
+    def get_token(self, obj):
+        return token_info(obj)[0]
+
+    def get_ahead(self, obj):
+        return token_info(obj)[1]
 
 
 class SlotCreateSerializer(serializers.ModelSerializer):

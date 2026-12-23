@@ -43,6 +43,8 @@ class Appointment(models.Model):
     reason = models.TextField(blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='booked')
     created_at = models.DateTimeField(auto_now_add=True)
+    amount = models.PositiveIntegerField(default=0)
+    payment_status = models.CharField(max_length=12, default='unpaid')
 
     def __str__(self):
         return f"{self.patient.username} - {self.slot}"
@@ -57,3 +59,24 @@ class StaffID(models.Model):
 
     def __str__(self):
         return f"{self.staff_id} ({'used' if self.is_used else 'available'})"
+
+
+class DoctorLeave(models.Model):
+    doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, related_name='leaves')
+    date = models.DateField()
+
+    class Meta:
+        unique_together = ('doctor', 'date')
+
+    def __str__(self):
+        return f"{self.doctor} on leave {self.date}"
+
+
+class PasswordOTP(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='otps')
+    code_hash = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+    attempts = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"OTP for {self.user.username} at {self.created_at}"
