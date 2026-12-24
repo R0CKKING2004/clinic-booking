@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import api from "./api";
+import "./theme.css";
 import Landing from "./Landing";
 import Login from "./Login";
 import Register from "./Register";
@@ -62,22 +63,16 @@ export default function App() {
 
   if (!loggedIn) {
     if (view === "landing") return <Landing onChoose={setView} />;
+    const back = () => setView("landing");
+    if (view === "register") return <Register onBack={back} onSwitch={() => setView("login-patient")} />;
+    if (view === "register-staff") return <RegisterStaff onBack={back} onSwitch={() => setView("login-doctor")} />;
+    const portal = view === "login-doctor" ? "doctor" : view === "login-admin" ? "admin" : "patient";
     return (
-      <div>
-        <div className="navbar">
-          <div className="brand"><h1>Vairam Hospital</h1><span>Appointment Booking</span></div>
-          <button className="outline" onClick={() => setView("landing")}>&larr; Back</button>
-        </div>
-        {view === "register" ? (
-          <Register onSwitch={() => setView("login-patient")} />
-        ) : view === "register-staff" ? (
-          <RegisterStaff onSwitch={() => setView("login-staff")} />
-        ) : (
-          <Login portal={view === "login-staff" ? "staff" : "patient"}
-                 onLogin={() => setLoggedIn(true)}
-                 onRegister={() => setView("register")} />
-        )}
-      </div>
+      <Login portal={portal}
+             onBack={back}
+             onLogin={() => setLoggedIn(true)}
+             onRegister={() => setView("register")}
+             onRegisterStaff={() => setView("register-staff")} />
     );
   }
   if (!me) return <p className="container">Loading...</p>;
@@ -87,7 +82,7 @@ export default function App() {
   const current = tabs.some((t) => t[0] === tab) ? tab : tabs[0][0];
 
   return (
-    <div>
+    <div className={`theme-${me.role}`}>
       <div className="navbar">
         <div className="brand"><h1>Vairam Hospital</h1><span>Appointment Booking</span></div>
         <div className="nav-right">

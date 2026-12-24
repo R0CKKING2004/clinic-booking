@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import api from "./api";
+import AuthLayout, { Field } from "./AuthLayout";
 
 export default function ForgotPassword({ portal, onBack }) {
   const [step, setStep] = useState("username");
@@ -23,6 +24,7 @@ export default function ForgotPassword({ portal, onBack }) {
     setError("");
     setBusy(true);
     localStorage.removeItem("access");
+    localStorage.removeItem("refresh");
     try {
       const res = await api.post("password/forgot/", { username, portal });
       setMaskedEmail(res.data.email);
@@ -51,51 +53,52 @@ export default function ForgotPassword({ portal, onBack }) {
     setBusy(false);
   }
 
+  const art = {
+    heading: "NO WORRIES",
+    kicker: "WE WILL HELP YOU GET BACK IN",
+    text: "We email a 6-digit code to the address saved on your account. It is valid for 10 minutes.",
+    onBack,
+    theme: portal,
+  };
+
   if (step === "done") {
     return (
-      <div className="card auth-box">
-        <h2>Password changed</h2>
-        <p className="success">Your password was updated. You can log in now.</p>
-        <button onClick={onBack} style={{ marginLeft: 0 }}>Back to login</button>
-      </div>
+      <AuthLayout title="Password changed" subtitle="Your password was updated." {...art}>
+        <p className="auth-msg success">You can log in with your new password now.</p>
+        <button className="auth-submit" onClick={onBack}>Back to login</button>
+      </AuthLayout>
     );
   }
 
   if (step === "otp") {
     return (
-      <div className="card auth-box">
-        <h2>Enter the code</h2>
-        <p className="note">We sent a 6-digit code to <b>{maskedEmail}</b>. It is valid for 10 minutes.</p>
+      <AuthLayout title="Enter the code" subtitle={`We sent a 6-digit code to ${maskedEmail}.`} {...art}>
         <form onSubmit={reset}>
-          <input placeholder="6-digit code" inputMode="numeric" maxLength={6} value={otp}
+          <Field icon="key" label="6-digit code" value={otp} inputMode="numeric" maxLength={6}
                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} required />
-          <input type="password" placeholder="New password (8+ characters)" value={password}
+          <Field icon="lock" label="New password (8+ characters)" type="password" value={password}
                  onChange={(e) => setPassword(e.target.value)} required />
-          <input type="password" placeholder="Confirm new password" value={confirm}
+          <Field icon="lock" label="Confirm new password" type="password" value={confirm}
                  onChange={(e) => setConfirm(e.target.value)} required />
-          <button type="submit" disabled={busy}>{busy ? "Please wait..." : "Change password"}</button>
-          {error && <p className="error">{error}</p>}
+          <button type="submit" className="auth-submit" disabled={busy}>{busy ? "Please wait..." : "Change password"}</button>
+          {error && <p className="auth-msg error">{error}</p>}
         </form>
-        <p>
-          <button className="link-btn" onClick={sendCode} disabled={wait > 0 || busy}>
+        <p className="auth-switch">
+          <button className="auth-link" onClick={sendCode} disabled={wait > 0 || busy}>
             {wait > 0 ? `Send a new code in ${wait}s` : "Send a new code"}
           </button>
         </p>
-        <p><button className="link-btn" onClick={onBack}>Back to login</button></p>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="card auth-box">
-      <h2>Forgot password</h2>
-      <p className="note">Enter your username. We will email a code to the address saved on your account.</p>
+    <AuthLayout title="Forgot password" subtitle="Enter your username and we will email you a code." {...art}>
       <form onSubmit={sendCode}>
-        <input placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
-        <button type="submit" disabled={busy}>{busy ? "Sending..." : "Send code"}</button>
-        {error && <p className="error">{error}</p>}
+        <Field icon="user" label="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+        <button type="submit" className="auth-submit" disabled={busy}>{busy ? "Sending..." : "Send code"}</button>
+        {error && <p className="auth-msg error">{error}</p>}
       </form>
-      <p><button className="link-btn" onClick={onBack}>Back to login</button></p>
-    </div>
+    </AuthLayout>
   );
 }

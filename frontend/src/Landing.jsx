@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import "./auth.css";
 
 export default function Landing({ onChoose }) {
   useEffect(() => {
@@ -24,10 +25,16 @@ export default function Landing({ onChoose }) {
           </div>
           <div className="card role-card">
             <div className="role-icon">🩺</div>
-            <h2>Staff / Doctor</h2>
+            <h2>Doctor</h2>
             <p>Manage your slots, appointments and patients.</p>
-            <button onClick={() => onChoose("login-staff")}>Staff / Doctor login</button>
-            <button className="outline" onClick={() => onChoose("register-staff")}>New doctor? Register</button>
+            <button className="btn-doctor" onClick={() => onChoose("login-doctor")}>Doctor login</button>
+            <button className="outline-doctor" onClick={() => onChoose("register-staff")}>New doctor? Register</button>
+          </div>
+          <div className="card role-card">
+            <div className="role-icon">🛡️</div>
+            <h2>Admin</h2>
+            <p>Manage doctors, staff IDs, patients and revenue.</p>
+            <button className="btn-admin" onClick={() => onChoose("login-admin")}>Admin login</button>
           </div>
         </div>
       </div>

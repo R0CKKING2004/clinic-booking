@@ -1,0 +1,16 @@
+.theme-patient { --blue: #0f4c81; --blue-dark: #0b3a63; --blue-soft: #e8f1fa; }
+.theme-doctor { --blue: #111827; --blue-dark: #000000; --blue-soft: #eceff3; }
+.theme-admin { --blue: #b91c2e; --blue-dark: #8f1424; --blue-soft: #fdecee; }
+
+.theme-doctor .navbar { background: linear-gradient(90deg, #000000, #111827 60%, #374151); }
+.theme-admin .navbar { background: linear-gradient(90deg, #7a0f1d, #b91c2e 60%, #e0485a); }
+
+.theme-doctor .doctor-card, .theme-doctor .pay-box { background: #f3f4f6; }
+.theme-admin .doctor-card, .theme-admin .pay-box { background: #fdf2f3; }
+.theme-doctor .outline:hover, .theme-doctor .pick:hover { background: #eceff3; }
+.theme-admin .outline:hover, .theme-admin .pick:hover { background: #fdecee; }
+.theme-doctor .status:not(.cancelled):not(.completed) { background: #e5e7eb; }
+.theme-admin .status:not(.cancelled):not(.completed) { background: #fde2e4; }
+.theme-doctor input:focus, .theme-doctor select:focus { border-color: #111827; box-shadow: 0 0 0 3px rgba(17, 24, 39, .15); }
+.theme-admin input:focus, .theme-admin select:focus { border-color: #b91c2e; box-shadow: 0 0 0 3px rgba(185, 28, 46, .18); }
+.theme-doctor .navbar .outline:hover, .theme-admin .navbar .outline:hover { background: rgba(255, 255, 255, .25); }

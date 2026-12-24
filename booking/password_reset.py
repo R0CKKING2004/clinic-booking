@@ -18,6 +18,9 @@ COOLDOWN_SECONDS = 60
 MAX_ATTEMPTS = 5
 
 
+ROLE_FOR_PORTAL = {'patient': 'patient', 'doctor': 'doctor', 'staff': 'doctor', 'admin': 'admin'}
+
+
 def find_user(username, portal):
     username = str(username or '').strip()
     if not username:
@@ -25,8 +28,7 @@ def find_user(username, portal):
     user = User.objects.filter(username=username).first()
     if user is None:
         return None
-    is_staff_account = user.role in ('doctor', 'admin')
-    if (portal == 'staff') != is_staff_account:
+    if user.role != ROLE_FOR_PORTAL.get(portal):
         return None
     return user
 

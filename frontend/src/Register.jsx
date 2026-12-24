@@ -1,50 +1,62 @@
 import { useState } from "react";
 import api from "./api";
+import AuthLayout, { Field } from "./AuthLayout";
 
-export default function Register({ onSwitch }) {            // onSwitch goes back to the login page
-  const [form, setForm] = useState({ username: "", email: "", phone: "", password: "" });  // all four fields in one object
+export default function Register({ onSwitch, onBack }) {
+  const [form, setForm] = useState({ username: "", email: "", phone: "", password: "" });
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);                  // true after a successful signup
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   function change(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });  // update only the field that was typed in
+    setForm({ ...form, [e.target.name]: e.target.value });
   }
 
   async function submit(e) {
     e.preventDefault();
     setError("");
-    localStorage.removeItem("access");                      // an old token would make Django reject the request
+    setBusy(true);
+    localStorage.removeItem("access");
+    localStorage.removeItem("refresh");
     try {
-      await api.post("signup/", form);                      // send the form to /api/signup/
+      await api.post("signup/", form);
       setDone(true);
     } catch (err) {
       const data = err.response?.data;
       setError(typeof data === "object" && data
-        ? Object.values(data).flat().join(" ")              // join Django's messages, like "username already exists"
+        ? Object.values(data).flat().join(" ")
         : "Cannot reach the server. Wait a minute and try again.");
     }
+    setBusy(false);
   }
 
-  if (done) return (
-    <div className="card auth-box">
-      <h2>Account created</h2>
-      <p className="success">You can now log in.</p>
-      <button onClick={onSwitch}>Go to login</button>
-    </div>
-  );
-
   return (
-    <div className="card auth-box">
-      <h2>Create patient account</h2>
-      <form onSubmit={submit}>
-        <input name="username" placeholder="Username" value={form.username} onChange={change} required />
-        <input name="email" type="email" placeholder="Email" value={form.email} onChange={change} required />
-        <input name="phone" placeholder="Phone (optional)" value={form.phone} onChange={change} />
-        <input name="password" type="password" placeholder="Password (8+ characters)" value={form.password} onChange={change} required />
-        <button type="submit">Sign up</button>
-        {error && <p className="error">{error}</p>}
-      </form>
-      <p>Already registered? <button className="link-btn" onClick={onSwitch}>Login</button></p>
-    </div>
+    <AuthLayout
+      title={done ? "Account created" : "Create account"}
+      subtitle={done ? "Your patient account is ready." : "It takes a minute. Free to join."}
+      heading="HELLO, FRIEND"
+      kicker="START YOUR CARE JOURNEY"
+      text="Create your patient account to book appointments with our doctors."
+      onBack={onBack}
+    >
+      {done ? (
+        <div>
+          <p className="auth-msg success">You can now log in with your username and password.</p>
+          <button className="auth-submit" onClick={onSwitch}>Go to login</button>
+        </div>
+      ) : (
+        <div>
+          <form onSubmit={submit}>
+            <Field icon="user" label="Username" name="username" value={form.username} onChange={change} required />
+            <Field icon="mail" label="Email" name="email" type="email" value={form.email} onChange={change} required />
+            <Field icon="phone" label="Phone (optional)" name="phone" value={form.phone} onChange={change} />
+            <Field icon="lock" label="Password (8+ characters)" name="password" type="password" value={form.password} onChange={change} required />
+            <button type="submit" className="auth-submit" disabled={busy}>{busy ? "Creating..." : "Create account"}</button>
+            {error && <p className="auth-msg error">{error}</p>}
+          </form>
+          <p className="auth-switch">Already have an account? <button className="auth-link" onClick={onSwitch}>Sign in</button></p>
+        </div>
+      )}
+    </AuthLayout>
   );
 }
