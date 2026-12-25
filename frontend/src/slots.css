@@ -1,0 +1,25 @@
+.person-wrap { border-bottom: 1px solid #eef1f6; }
+.person-wrap:last-child { border-bottom: none; }
+.person-wrap .person { border-bottom: none; }
+.person .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.slots-panel { background: #f8fafc; border: 1px solid var(--line, #e5eaf1); border-radius: 14px; padding: 16px; margin: 2px 0 16px; }
+.slots-panel h3 { margin: 0 0 12px; font-size: 16px; color: var(--blue); }
+.slots-add { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.slots-add input { width: auto; flex: 1; min-width: 200px; margin: 0; }
+.slots-add button { margin: 0; }
+.slots-tabs { display: flex; gap: 8px; margin: 12px 0; }
+.slot-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: #fff; border: 1px solid var(--line, #e5eaf1); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.slot-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.slot-main input { width: auto; margin: 0; }
+.slot-actions { display: flex; gap: 6px; }
+.slot-actions button { margin: 0; padding: 7px 12px; }
+.slot-state { padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.slot-state.free { background: #dcfce7; color: #15803d; }
+.slot-state.booked { background: #dbeafe; color: #1d4ed8; }
+.slot-state.visited { background: #e5e7eb; color: #374151; }
+.slot-state.blocked { background: #fef3c7; color: #92400e; }
+.slot-pat { color: #4b5563; font-size: 13px; }
+.danger-o { background: #fff; color: #b91c1c; border: 1px solid #b91c1c; }
+.danger-o:hover { background: #fee2e2; }

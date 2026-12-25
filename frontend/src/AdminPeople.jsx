@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import api from "./api";
+import DoctorSlots from "./DoctorSlots";
 
-function PersonRow({ person, url, isDoctor, onSaved }) {
+function PersonRow({ person, url, isDoctor, refresh, onSaved }) {
   const [editing, setEditing] = useState(false);
+  const [showSlots, setShowSlots] = useState(false);
   const [form, setForm] = useState({
     first_name: person.first_name, last_name: person.last_name,
     email: person.email, phone: person.phone,
@@ -38,21 +40,29 @@ function PersonRow({ person, url, isDoctor, onSaved }) {
 
   if (!editing) {
     return (
-      <div className="person">
-        <div>
-          <b>{isDoctor ? "Dr. " : ""}{person.username}</b>
-          {(person.first_name || person.last_name) && ` (${person.first_name} ${person.last_name})`}
-          {isDoctor && ` - ${person.specialization}`}
-          <div className="note">{person.email || "no email"} {person.phone && `- ${person.phone}`}</div>
-          {isDoctor && (
-            <div className="note">
-              Doctor ID: <b>{person.doctor_id || "not assigned"}</b>{" "}
-              {!person.doctor_id && <button className="link-btn" onClick={makeId}>Generate ID</button>}
-            </div>
-          )}
-          {error && <div className="error">{error}</div>}
+      <div className="person-wrap">
+        <div className="person">
+          <div>
+            <b>{isDoctor ? "Dr. " : ""}{person.username}</b>
+            {(person.first_name || person.last_name) && ` (${person.first_name} ${person.last_name})`}
+            {isDoctor && ` - ${person.specialization}`}
+            <div className="note">{person.email || "no email"} {person.phone && `- ${person.phone}`}</div>
+            {isDoctor && (
+              <div className="note">
+                Doctor ID: <b>{person.doctor_id || "not assigned"}</b>{" "}
+                {!person.doctor_id && <button className="link-btn" onClick={makeId}>Generate ID</button>}
+              </div>
+            )}
+            {error && <div className="error">{error}</div>}
+          </div>
+          <div className="actions">
+            {isDoctor && (
+              <button className="outline" onClick={() => setShowSlots(!showSlots)}>{showSlots ? "Hide slots" : "Slots"}</button>
+            )}
+            <button className="outline" onClick={() => setEditing(true)}>Edit</button>
+          </div>
         </div>
-        <button className="outline" onClick={() => setEditing(true)}>Edit</button>
+        {isDoctor && showSlots && <DoctorSlots doctor={person} refresh={refresh} />}
       </div>
     );
   }
@@ -98,7 +108,7 @@ export default function AdminPeople({ which, refresh, onChange }) {
         <h2>Manage doctors</h2>
         {doctors.length === 0 && <p>No doctors yet</p>}
         {doctors.map((d) => (
-          <PersonRow key={d.id} person={d} url={`manage/doctors/${d.id}/`} isDoctor onSaved={saved} />
+          <PersonRow key={d.id} person={d} url={`manage/doctors/${d.id}/`} isDoctor refresh={refresh} onSaved={saved} />
         ))}
       </div>
       )}

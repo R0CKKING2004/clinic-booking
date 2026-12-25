@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 from . import (views, management, payments, doctor_panel, admin_tools,
-               password_reset, login_flow, doctor_accounts)
+               password_reset, login_flow, doctor_accounts, slot_admin)
 
 urlpatterns = [
     path('signup/', views.SignupView.as_view()),
@@ -33,5 +33,7 @@ urlpatterns = [
     path('manage/doctors/', doctor_accounts.DoctorListView.as_view()),
     path('manage/doctors/<int:pk>/', admin_tools.DoctorDetailView.as_view()),
     path('manage/doctors/<int:pk>/doctor-id/', doctor_accounts.AssignDoctorIDView.as_view()),
+    path('manage/doctors/<int:pk>/slots/', slot_admin.DoctorSlotsView.as_view()),
+    path('manage/slots/<int:pk>/', slot_admin.AdminSlotView.as_view()),
     path('manage/revenue/', admin_tools.RevenueView.as_view()),
 ]
