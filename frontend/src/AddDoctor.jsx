@@ -2,44 +2,58 @@ import { useState } from "react";
 import api from "./api";
 
 export default function AddDoctor({ onChange }) {
-  const empty = { username: "", email: "", phone: "", password: "", specialization: "" };
-  const [form, setForm] = useState(empty);                  // all five fields in one object
-  const [message, setMessage] = useState("");
-  const [ok, setOk] = useState(false);                      // true when the last attempt worked
+  const empty = { name: "", email: "", phone: "", specialization: "" };
+  const [form, setForm] = useState(empty);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   function change(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });  // update only the field that was typed in
+    setForm({ ...form, [e.target.name]: e.target.value });
   }
 
   async function submit(e) {
     e.preventDefault();
+    setError("");
+    setBusy(true);
     try {
-      await api.post("doctors/create/", form);              // send the form to Django
-      setOk(true);
-      setMessage("Doctor created. Share the username and password with the doctor.");
-      setForm(empty);                                       // clear the form
-      onChange();                                           // refresh the doctor list
+      const res = await api.post("doctors/create/", form);
+      setResult(res.data);
+      setForm(empty);
+      onChange();
     } catch (err) {
-      setOk(false);
-      const data = err.response?.data;
-      setMessage(typeof data === "object" && data
-        ? Object.values(data).flat().join(" ")              // join Django's messages
-        : "Could not create doctor");
+      setError(err.response?.data?.error || "Could not create the doctor");
     }
+    setBusy(false);
+  }
+
+  if (result) {
+    return (
+      <div>
+        <h2>Doctor account created</h2>
+        <div className="cred-box">
+          <div><small>Doctor ID</small><b>{result.doctor_id}</b></div>
+          <div><small>Login with</small><b>Doctor ID or {result.email}</b></div>
+          <div><small>Temporary password</small><b>{result.temporary_password}</b></div>
+        </div>
+        <p className="note">The temporary password is the doctor's name exactly as typed. The doctor must set a new password at the first login. We also emailed these details to the doctor.</p>
+        <button style={{ marginLeft: 0 }} onClick={() => setResult(null)}>Add another doctor</button>
+      </div>
+    );
   }
 
   return (
     <div>
       <h2>Add a doctor</h2>
+      <p className="note">The Doctor ID (VH-DOC-...) is created automatically. The temporary password is the doctor's name.</p>
       <form onSubmit={submit}>
-        <input name="username" placeholder="Username" value={form.username} onChange={change} required />
+        <input name="name" placeholder="Doctor's full name" value={form.name} onChange={change} required />
         <input name="email" type="email" placeholder="Email" value={form.email} onChange={change} required />
         <input name="phone" placeholder="Phone (optional)" value={form.phone} onChange={change} />
-        <input name="specialization" placeholder="Specialization, e.g. Dentist" value={form.specialization} onChange={change} required />
-        <input name="password" type="password" placeholder="Temporary password" value={form.password} onChange={change} required />
-        <button type="submit">Create doctor</button>
+        <input name="specialization" placeholder="Specialization, e.g. Cardiologist" value={form.specialization} onChange={change} required />
+        <button type="submit" disabled={busy} style={{ marginLeft: 0 }}>{busy ? "Creating..." : "Create doctor"}</button>
+        {error && <p className="error">{error}</p>}
       </form>
-      {message && <p className={ok ? "success" : "error"}>{message}</p>}
     </div>
   );
 }

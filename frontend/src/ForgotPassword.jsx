@@ -58,7 +58,7 @@ export default function ForgotPassword({ portal, onBack }) {
     kicker: "WE WILL HELP YOU GET BACK IN",
     text: "We email a 6-digit code to the address saved on your account. It is valid for 10 minutes.",
     onBack,
-    theme: portal,
+    theme: portal === "staff" ? "doctor" : portal,
   };
 
   if (step === "done") {
@@ -93,9 +93,9 @@ export default function ForgotPassword({ portal, onBack }) {
   }
 
   return (
-    <AuthLayout title="Forgot password" subtitle="Enter your username and we will email you a code." {...art}>
+    <AuthLayout title="Forgot password" subtitle="Enter your ID, email or username and we will email you a code." {...art}>
       <form onSubmit={sendCode}>
-        <Field icon="user" label="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+        <Field icon="user" label={portal === "staff" ? "Doctor ID, email or username" : "Username or email"} value={username} onChange={(e) => setUsername(e.target.value)} required />
         <button type="submit" className="auth-submit" disabled={busy}>{busy ? "Sending..." : "Send code"}</button>
         {error && <p className="auth-msg error">{error}</p>}
       </form>

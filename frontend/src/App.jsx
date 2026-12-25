@@ -4,19 +4,18 @@ import "./theme.css";
 import Landing from "./Landing";
 import Login from "./Login";
 import Register from "./Register";
-import RegisterStaff from "./RegisterStaff";
 import PatientBooking from "./PatientBooking";
 import AddSlot from "./AddSlot";
 import AddDoctor from "./AddDoctor";
 import MyAppointments from "./MyAppointments";
 import Profile from "./Profile";
 import DoctorPanel from "./DoctorPanel";
+import ForcePassword from "./ForcePassword";
 import AdminOverview from "./AdminOverview";
 import AdminPeople from "./AdminPeople";
-import StaffIds from "./StaffIds";
 
 const TABS = {
-  admin: [["overview", "Overview"], ["appointments", "Appointments"], ["doctors", "Doctors"], ["patients", "Patients"], ["staff", "Staff IDs"]],
+  admin: [["overview", "Overview"], ["appointments", "Appointments"], ["doctors", "Doctors"], ["patients", "Patients"]],
   doctor: [["overview", "Overview"], ["appointments", "Appointments"], ["slots", "My slots"]],
   patient: [["book", "Book appointment"], ["appointments", "My appointments"]],
 };
@@ -65,19 +64,20 @@ export default function App() {
     if (view === "landing") return <Landing onChoose={setView} />;
     const back = () => setView("landing");
     if (view === "register") return <Register onBack={back} onSwitch={() => setView("login-patient")} />;
-    if (view === "register-staff") return <RegisterStaff onBack={back} onSwitch={() => setView("login-doctor")} />;
-    const portal = view === "login-doctor" ? "doctor" : view === "login-admin" ? "admin" : "patient";
+    const portal = view === "login-patient" || view === "register" ? "patient" : "staff";
     return (
       <Login portal={portal}
              onBack={back}
              onLogin={() => setLoggedIn(true)}
-             onRegister={() => setView("register")}
-             onRegisterStaff={() => setView("register-staff")} />
+             onRegister={() => setView("register")} />
     );
   }
   if (!me) return <p className="container">Loading...</p>;
 
   const reload = () => setRefresh((r) => r + 1);
+  if (me.must_change_password) {
+    return <ForcePassword me={me} onDone={reload} onLogout={logout} />;
+  }
   const tabs = TABS[me.role] || TABS.patient;
   const current = tabs.some((t) => t[0] === tab) ? tab : tabs[0][0];
 
@@ -118,7 +118,6 @@ export default function App() {
               </div>
             )}
             {me.role === "admin" && current === "patients" && <AdminPeople which="patients" refresh={refresh} onChange={reload} />}
-            {me.role === "admin" && current === "staff" && <StaffIds refresh={refresh} />}
 
             {me.role === "doctor" && current === "overview" && <DoctorPanel refresh={refresh} onChange={reload} />}
             {me.role === "doctor" && current === "slots" && <div className="card"><AddSlot onChange={reload} /></div>}

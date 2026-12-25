@@ -10,6 +10,16 @@ function PersonRow({ person, url, isDoctor, onSaved }) {
   });
   const [error, setError] = useState("");
 
+  async function makeId() {
+    setError("");
+    try {
+      await api.post(`manage/doctors/${person.id}/doctor-id/`);
+      onSaved();
+    } catch (err) {
+      setError(err.response?.data?.error || "Could not create the ID");
+    }
+  }
+
   function change(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
@@ -34,6 +44,13 @@ function PersonRow({ person, url, isDoctor, onSaved }) {
           {(person.first_name || person.last_name) && ` (${person.first_name} ${person.last_name})`}
           {isDoctor && ` - ${person.specialization}`}
           <div className="note">{person.email || "no email"} {person.phone && `- ${person.phone}`}</div>
+          {isDoctor && (
+            <div className="note">
+              Doctor ID: <b>{person.doctor_id || "not assigned"}</b>{" "}
+              {!person.doctor_id && <button className="link-btn" onClick={makeId}>Generate ID</button>}
+            </div>
+          )}
+          {error && <div className="error">{error}</div>}
         </div>
         <button className="outline" onClick={() => setEditing(true)}>Edit</button>
       </div>

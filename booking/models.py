@@ -10,6 +10,7 @@ class User(AbstractUser):
     ]
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='patient')
     phone = models.CharField(max_length=15, blank=True)
+    must_change_password = models.BooleanField(default=False)
 
 
 class Doctor(models.Model):
@@ -80,3 +81,13 @@ class PasswordOTP(models.Model):
 
     def __str__(self):
         return f"OTP for {self.user.username} at {self.created_at}"
+
+
+class LoginOTP(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='login_otps')
+    code_hash = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+    attempts = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"Login OTP for {self.user.username} at {self.created_at}"

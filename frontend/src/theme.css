@@ -1,3 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap');
+
+.brand h1, .auth-brand { font-family: 'Playfair Display', Georgia, serif; letter-spacing: .5px; }
+.cred-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+.cred-box > div { background: var(--blue-soft); border-radius: 12px; padding: 14px; border: 1px dashed var(--blue); }
+.cred-box small { display: block; color: #6b7280; font-size: 12px; }
+.cred-box b { font-size: 16px; word-break: break-word; }
+
 .theme-patient { --blue: #0f4c81; --blue-dark: #0b3a63; --blue-soft: #e8f1fa; }
 .theme-doctor { --blue: #111827; --blue-dark: #000000; --blue-soft: #eceff3; }
 .theme-admin { --blue: #b91c2e; --blue-dark: #8f1424; --blue-soft: #fdecee; }

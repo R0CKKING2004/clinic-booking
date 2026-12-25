@@ -10,6 +10,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .identity import resolve_user
 from .models import User, PasswordOTP
 from .notify import _send
 
@@ -18,17 +19,19 @@ COOLDOWN_SECONDS = 60
 MAX_ATTEMPTS = 5
 
 
-ROLE_FOR_PORTAL = {'patient': 'patient', 'doctor': 'doctor', 'staff': 'doctor', 'admin': 'admin'}
+ALLOWED_ROLES = {
+    'patient': ('patient',),
+    'staff': ('doctor', 'admin'),
+    'doctor': ('doctor',),
+    'admin': ('admin',),
+}
 
 
-def find_user(username, portal):
-    username = str(username or '').strip()
-    if not username:
-        return None
-    user = User.objects.filter(username=username).first()
+def find_user(identifier, portal):
+    user = resolve_user(identifier)
     if user is None:
         return None
-    if user.role != ROLE_FOR_PORTAL.get(portal):
+    if user.role not in ALLOWED_ROLES.get(portal, ()):
         return None
     return user
 
